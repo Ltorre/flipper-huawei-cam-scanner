@@ -1,0 +1,39 @@
+# Vendor folders
+vendor/
+*/vendor/
+
+# Markdown files except README
+*.md
+!README.md
+
+# Built executables
+huawei-scanner
+*.exe
+*.out
+*.test
+
+# Build artifacts
+*.o
+*.a
+*.so
+*.dylib
+
+# Test binaries
+*.test
+*.prof
+
+# Output files
+*.json
+*.csv
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
