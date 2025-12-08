@@ -28,7 +28,7 @@ var (
 
 func main() {
 	rootCmd := &cobra.Command{
-		Use:   "huawei-scanner",
+		Use:   "camera-scanner",
 		Short: "Multi-Vendor Camera Scanner (Huawei & Xiaomi)",
 		Long: `A comprehensive tool for discovering, fingerprinting, and testing
 Huawei and Xiaomi IP cameras on a local network.
