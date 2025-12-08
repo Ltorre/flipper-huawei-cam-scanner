@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/davehops/huawei-camera-scanner/internal/config"
-	"github.com/davehops/huawei-camera-scanner/internal/models"
-	"github.com/davehops/huawei-camera-scanner/pkg/logger"
+	"github.com/Ltorre/flipper-cam-scanner/internal/config"
+	"github.com/Ltorre/flipper-cam-scanner/internal/models"
+	"github.com/Ltorre/flipper-cam-scanner/pkg/logger"
 )
 
 // TestRTSPStream tests RTSP stream access with given credentials

@@ -52,6 +52,18 @@ var CommonRTSPPaths = []string{
 	"/mpeg4",
 }
 
+// XiaomiRTSPPaths lists the common RTSP stream paths for Xiaomi cameras
+var XiaomiRTSPPaths = []string{
+	"/live/ch00_0",
+	"/live/ch00_1",
+	"/live/ch1",
+	"/video/mjpeg.cgi",
+	"/",
+	"/stream",
+	"/stream0",
+	"/live",
+}
+
 // HuaweiHTTPEndpoints lists the HTTP endpoints to probe for Huawei cameras
 var HuaweiHTTPEndpoints = []string{
 	"/",
@@ -66,6 +78,21 @@ var HuaweiHTTPEndpoints = []string{
 	"/onvif/device_service",
 }
 
+// XiaomiHTTPEndpoints lists the HTTP endpoints to probe for Xiaomi cameras
+var XiaomiHTTPEndpoints = []string{
+	"/",
+	"/cgi-bin/status",
+	"/cgi-bin/Config.cgi",
+	"/cgi-bin/Config.cgi?action=get&property=all",
+	"/cgi-bin/currentpic.cgi",
+	"/cgi-bin/mjpeg",
+	"/api/status",
+	"/api/info",
+	"/api/device",
+	"/login",
+	"/home",
+}
+
 // HuaweiIdentifiers contains strings that identify Huawei devices in HTTP responses
 var HuaweiIdentifiers = []string{
 	"Huawei",
@@ -76,6 +103,27 @@ var HuaweiIdentifiers = []string{
 	"HuaWei",
 	"HUAWEI",
 	"IPC",
+}
+
+// XiaomiIdentifiers contains strings that identify Xiaomi devices in HTTP responses
+var XiaomiIdentifiers = []string{
+	"Xiaomi",
+	"xiaomi",
+	"XiaoMi",
+	"XIAOMI",
+	"Mi Home",
+	"mihome",
+	"MiCamera",
+	"Ants",
+	"chuangmi",
+	"Chuangmi",
+	"CHUANGMI",
+	"chuangmi_",
+	"mijia",
+	"Mijia",
+	"MJSXJ",
+	"imilab",
+	"iMiLab",
 }
 
 // DefaultCredentials contains common default credentials for Huawei cameras
@@ -103,6 +151,25 @@ var DefaultCredentials = []struct {
 	{"user", "user", "User account"},
 	{"test", "test", "Test account"},
 	{"default", "default", "Default account"},
+}
+
+// XiaomiDefaultCredentials contains common default credentials for Xiaomi cameras
+var XiaomiDefaultCredentials = []struct {
+	Username string
+	Password string
+	Notes    string
+}{
+	{"admin", "admin", "Most common default"},
+	{"admin", "", "No password"},
+	{"admin", "12345", "Common numeric"},
+	{"admin", "1234", "Short numeric"},
+	{"admin", "123456", "Common numeric"},
+	{"root", "root", "Root access"},
+	{"root", "", "Root no password"},
+	{"", "", "Anonymous access"},
+	{"admin", "xiaomi", "Xiaomi specific"},
+	{"admin", "mijia", "Mijia specific"},
+	{"admin", "password", "Common pattern"},
 }
 
 // KnownVulnerabilities contains CVE information for Huawei cameras
@@ -141,26 +208,58 @@ var KnownVulnerabilities = map[string]struct {
 // DeviceModels maps model identifiers to device information
 var DeviceModels = map[string]struct {
 	Model                string
+	Vendor               string
 	Description          string
 	DefaultRTSPPaths     []string
 	KnownVulnerabilities []string
 }{
 	"IPC367": {
 		Model:                "Huawei IPC367",
+		Vendor:               "Huawei",
 		Description:          "1080p IP Camera",
 		DefaultRTSPPaths:     []string{"/ch0_0.264", "/stream0"},
 		KnownVulnerabilities: []string{"CVE-2017-7927", "CVE-2017-7928"},
 	},
 	"IPC652": {
 		Model:                "Huawei IPC652",
+		Vendor:               "Huawei",
 		Description:          "4MP IP Camera",
 		DefaultRTSPPaths:     []string{"/ch0_0.h264", "/live0"},
 		KnownVulnerabilities: []string{"CVE-2018-9995"},
 	},
 	"IPC6325": {
 		Model:                "Huawei IPC6325",
+		Vendor:               "Huawei",
 		Description:          "2MP Box Camera",
 		DefaultRTSPPaths:     []string{"/streaming/channels/1", "/h264/ch1/main/av_stream"},
 		KnownVulnerabilities: []string{},
+	},
+	"MJSXJ02HL": {
+		Model:                "Xiaomi MJSXJ02HL",
+		Vendor:               "Xiaomi",
+		Description:          "Mi Home Security Camera 360° 1080p",
+		DefaultRTSPPaths:     []string{"/live/ch00_0", "/live/ch00_1"},
+		KnownVulnerabilities: []string{"DEFAULT_CREDS"},
+	},
+	"MJSXJ05CM": {
+		Model:                "Xiaomi MJSXJ05CM",
+		Vendor:               "Xiaomi",
+		Description:          "Mi Home Security Camera Basic 1080p",
+		DefaultRTSPPaths:     []string{"/live/ch00_0"},
+		KnownVulnerabilities: []string{"DEFAULT_CREDS"},
+	},
+	"CMSXJ25A": {
+		Model:                "Xiaomi CMSXJ25A",
+		Vendor:               "Xiaomi",
+		Description:          "Mijia Smart Camera PTZ Pro",
+		DefaultRTSPPaths:     []string{"/live/ch1", "/stream"},
+		KnownVulnerabilities: []string{},
+	},
+	"chuangmi_camera": {
+		Model:                "Xiaomi Chuangmi Camera",
+		Vendor:               "Xiaomi",
+		Description:          "Chuangmi IP Camera (multiple models)",
+		DefaultRTSPPaths:     []string{"/live/ch00_0", "/live/ch00_1", "/stream"},
+		KnownVulnerabilities: []string{"DEFAULT_CREDS"},
 	},
 }

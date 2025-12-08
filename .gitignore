@@ -7,6 +7,7 @@ vendor/
 !README.md
 
 # Built executables
+camera-scanner
 huawei-scanner
 *.exe
 *.out

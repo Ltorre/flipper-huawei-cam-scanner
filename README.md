@@ -1,6 +1,6 @@
-# Huawei Camera RTSP Scanner & Exploit Tool
+# Multi-Vendor Camera Scanner (Huawei & Xiaomi)
 
-A comprehensive Go CLI tool for discovering, fingerprinting, and exploiting Huawei 1080p IP cameras on local networks.
+A comprehensive Go CLI tool for discovering, fingerprinting, and testing Huawei and Xiaomi IP cameras on local networks.
 
 ## ⚠️ Legal Disclaimer
 
@@ -11,23 +11,39 @@ This tool is designed for authorized security testing and research purposes only
 ## Features
 
 - 🔍 Network scanning and device discovery
-- 📹 Huawei camera identification and fingerprinting
-- 🔓 RTSP credential brute-forcing
+- 📹 Multi-vendor camera identification (Huawei & Xiaomi)
+- 🏷️ Device fingerprinting and model detection
+- 🔓 RTSP credential brute-forcing with vendor-specific defaults
 - 🎥 Stream validation and information extraction
 - 🐛 Vulnerability detection (CVE database)
 - 📊 Multiple export formats (JSON, CSV, Markdown)
 
+## Supported Cameras
+
+### Huawei
+- IPC367 (1080p IP Camera)
+- IPC652 (4MP IP Camera)
+- IPC6325 (2MP Box Camera)
+- Other Huawei IP camera models
+
+### Xiaomi
+- MJSXJ02HL (Mi Home Security Camera 360° 1080p)
+- MJSXJ05CM (Mi Home Security Camera Basic 1080p)
+- CMSXJ25A (Mijia Smart Camera PTZ Pro)
+- Other Xiaomi/Mijia IP camera models
+
 ## Installation
 
 ```bash
-# Clone or copy this project
-cd huawei-camera-scanner
+# Clone the repository
+git clone https://github.com/Ltorre/flipper-cam-scanner.git
+cd flipper-cam-scanner
 
 # Build the binary
-go build -o huawei-scanner cmd/scanner/main.go
+go build -o camera-scanner ./cmd/scanner/
 
 # Or install directly
-go install cmd/scanner/main.go
+go install ./cmd/scanner/
 ```
 
 ## Quick Start
@@ -35,25 +51,25 @@ go install cmd/scanner/main.go
 ### Scan a subnet for cameras
 
 ```bash
-./huawei-scanner scan --subnet 192.168.1.0/24
+./camera-scanner scan --subnet 192.168.1.0/24
 ```
 
 ### Scan with export
 
 ```bash
-./huawei-scanner scan --subnet 192.168.1.0/24 --output results.json --markdown
+./camera-scanner scan --subnet 192.168.1.0/24 --output results.json --markdown
 ```
 
 ### Probe a specific IP
 
 ```bash
-./huawei-scanner probe --ip 192.168.1.100 --full
+./camera-scanner probe --ip 192.168.1.100 --full
 ```
 
 ### Test RTSP credentials
 
 ```bash
-./huawei-scanner rtsp --ip 192.168.1.100 --user admin --pass admin123
+./camera-scanner rtsp --ip 192.168.1.100 --user admin --pass admin123
 ```
 
 ## Command Reference
@@ -71,7 +87,7 @@ go install cmd/scanner/main.go
 Scans a subnet for Huawei cameras and tests default credentials.
 
 ```bash
-huawei-scanner scan --subnet CIDR [flags]
+camera-scanner scan --subnet CIDR [flags]
 ```
 
 **Flags:**
@@ -82,16 +98,16 @@ huawei-scanner scan --subnet CIDR [flags]
 **Examples:**
 ```bash
 # Basic scan
-./huawei-scanner scan --subnet 192.168.1.0/24
+./camera-scanner scan --subnet 192.168.1.0/24
 
 # Scan without testing credentials
-./huawei-scanner scan --subnet 10.0.0.0/24 --skip-defaults
+./camera-scanner scan --subnet 10.0.0.0/24 --skip-defaults
 
 # Verbose scan with JSON export
-./huawei-scanner scan --subnet 192.168.1.0/24 -v -o cameras.json
+./camera-scanner scan --subnet 192.168.1.0/24 -v -o cameras.json
 
 # Full scan with multiple exports
-./huawei-scanner scan --subnet 192.168.1.0/24 --output report.json --markdown
+./camera-scanner scan --subnet 192.168.1.0/24 --output report.json --markdown
 ```
 
 ### probe - Single IP Probing
@@ -99,7 +115,7 @@ huawei-scanner scan --subnet CIDR [flags]
 Probes a specific IP address for Huawei camera presence.
 
 ```bash
-huawei-scanner probe --ip IP [flags]
+camera-scanner probe --ip IP [flags]
 ```
 
 **Flags:**
@@ -109,13 +125,13 @@ huawei-scanner probe --ip IP [flags]
 **Examples:**
 ```bash
 # Basic probe
-./huawei-scanner probe --ip 192.168.1.100
+./camera-scanner probe --ip 192.168.1.100
 
 # Full probe with vulnerability scan
-./huawei-scanner probe --ip 192.168.1.100 --full -v
+./camera-scanner probe --ip 192.168.1.100 --full -v
 
 # Probe and export
-./huawei-scanner probe --ip 192.168.1.100 -o camera.json
+./camera-scanner probe --ip 192.168.1.100 -o camera.json
 ```
 
 ### rtsp - RTSP Testing
@@ -123,7 +139,7 @@ huawei-scanner probe --ip IP [flags]
 Tests RTSP stream access with specific credentials.
 
 ```bash
-huawei-scanner rtsp --ip IP [flags]
+camera-scanner rtsp --ip IP [flags]
 ```
 
 **Flags:**
@@ -135,13 +151,13 @@ huawei-scanner rtsp --ip IP [flags]
 **Examples:**
 ```bash
 # Test with credentials
-./huawei-scanner rtsp --ip 192.168.1.100 --user admin --pass admin123
+./camera-scanner rtsp --ip 192.168.1.100 --user admin --pass admin123
 
 # Test anonymous access
-./huawei-scanner rtsp --ip 192.168.1.100
+./camera-scanner rtsp --ip 192.168.1.100
 
 # Test custom stream path
-./huawei-scanner rtsp --ip 192.168.1.100 --user admin --pass admin --stream /custom/path
+./camera-scanner rtsp --ip 192.168.1.100 --user admin --pass admin --stream /custom/path
 ```
 
 ## Output Formats
@@ -295,10 +311,10 @@ go test ./...
 
 ```bash
 # Build for current platform
-go build -o huawei-scanner cmd/scanner/main.go
+go build -o camera-scanner cmd/scanner/main.go
 
 # Build for Linux ARM (Flipper Zero)
-GOOS=linux GOARCH=arm GOARM=7 go build -o huawei-scanner-arm cmd/scanner/main.go
+GOOS=linux GOARCH=arm GOARM=7 go build -o camera-scanner-arm cmd/scanner/main.go
 ```
 
 ## TODO / Future Enhancements

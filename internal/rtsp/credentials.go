@@ -1,6 +1,9 @@
 package rtsp
 
-import "github.com/davehops/huawei-camera-scanner/internal/models"
+import (
+	"github.com/Ltorre/flipper-cam-scanner/internal/config"
+	"github.com/Ltorre/flipper-cam-scanner/internal/models"
+)
 
 // GetDefaultCredentials returns the list of default credentials to test
 func GetDefaultCredentials() []models.Credential {
@@ -21,13 +24,42 @@ func GetDefaultCredentials() []models.Credential {
 		{Username: "huawei", Password: "huawei", Source: "default"},
 		{Username: "admin", Password: "HuaWei123", Source: "default"},
 		{Username: "admin", Password: "Admin123", Source: "default"},
+		{Username: "admin", Password: "xiaomi", Source: "default"},
+		{Username: "admin", Password: "mijia", Source: "default"},
 		{Username: "user", Password: "user", Source: "default"},
 		{Username: "test", Password: "test", Source: "default"},
 		{Username: "default", Password: "default", Source: "default"},
 	}
 }
 
-// GetCredentialsByModel returns model-specific credentials
+// GetCredentialsByVendorAndModel returns vendor and model-specific credentials
+func GetCredentialsByVendorAndModel(vendor, model string) []models.Credential {
+	// Start with default credentials
+	creds := GetDefaultCredentials()
+
+	// Add vendor-specific credentials
+	if vendor == "Huawei" {
+		for _, c := range config.DefaultCredentials {
+			creds = append(creds, models.Credential{
+				Username: c.Username,
+				Password: c.Password,
+				Source:   "vendor-specific",
+			})
+		}
+	} else if vendor == "Xiaomi" {
+		for _, c := range config.XiaomiDefaultCredentials {
+			creds = append(creds, models.Credential{
+				Username: c.Username,
+				Password: c.Password,
+				Source:   "vendor-specific",
+			})
+		}
+	}
+
+	return creds
+}
+
+// GetCredentialsByModel returns model-specific credentials (deprecated, use GetCredentialsByVendorAndModel)
 func GetCredentialsByModel(model string) []models.Credential {
 	// Return default credentials plus any model-specific ones
 	creds := GetDefaultCredentials()

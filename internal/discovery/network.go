@@ -6,10 +6,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/davehops/huawei-camera-scanner/internal/config"
-	"github.com/davehops/huawei-camera-scanner/internal/models"
-	"github.com/davehops/huawei-camera-scanner/pkg/logger"
-	"github.com/davehops/huawei-camera-scanner/pkg/utils"
+	"github.com/Ltorre/flipper-cam-scanner/internal/config"
+	"github.com/Ltorre/flipper-cam-scanner/internal/models"
+	"github.com/Ltorre/flipper-cam-scanner/pkg/logger"
+	"github.com/Ltorre/flipper-cam-scanner/pkg/utils"
 	"golang.org/x/sync/semaphore"
 )
 
@@ -89,7 +89,7 @@ func ScanSubnet(options models.ScanOptions) (*models.ScanResult, error) {
 	}
 
 	result.TotalIPs = len(responsiveIPs)
-	logger.Infof("Found %d responsive devices, probing for Huawei cameras...", len(responsiveIPs))
+	logger.Infof("Found %d responsive devices, probing for cameras...", len(responsiveIPs))
 
 	// Probe each responsive IP
 	ctx := context.Background()
@@ -114,9 +114,16 @@ func ScanSubnet(options models.ScanOptions) (*models.ScanResult, error) {
 			probeResult := ProbeIP(ip, options.Ports, options.Timeout)
 
 			mu.Lock()
-			if probeResult.IsHuawei && probeResult.Camera != nil {
+			if probeResult.IsCamera && probeResult.Camera != nil {
 				result.Cameras = append(result.Cameras, probeResult.Camera)
 				result.CamerasFound++
+
+				// Track vendor counts
+				if probeResult.Camera.Vendor == "Huawei" {
+					result.HuaweiFound++
+				} else if probeResult.Camera.Vendor == "Xiaomi" {
+					result.XiaomiFound++
+				}
 
 				if probeResult.Camera.RTSP.Accessible || probeResult.Camera.HTTP.AuthType == "none" {
 					result.Accessible++
@@ -137,19 +144,21 @@ func ScanSubnet(options models.ScanOptions) (*models.ScanResult, error) {
 	wg.Wait()
 	result.Duration = time.Since(startTime)
 
-	logger.Infof("Scan completed in %s. Found %d Huawei cameras",
-		utils.FormatDuration(result.Duration), result.CamerasFound)
+	logger.Infof("Scan completed in %s. Found %d cameras (%d Huawei, %d Xiaomi)",
+		utils.FormatDuration(result.Duration), result.CamerasFound, result.HuaweiFound, result.XiaomiFound)
 
 	return result, nil
 }
 
-// ProbeIP probes a single IP address for Huawei camera presence
+// ProbeIP probes a single IP address for Huawei or Xiaomi camera presence
 func ProbeIP(ip string, ports []int, timeout time.Duration) models.ProbeResult {
 	startTime := time.Now()
 
 	result := models.ProbeResult{
 		IP:         ip,
 		IsHuawei:   false,
+		IsXiaomi:   false,
+		IsCamera:   false,
 		Responsive: false,
 		ProbeTime:  0,
 	}
@@ -169,19 +178,35 @@ func ProbeIP(ip string, ports []int, timeout time.Duration) models.ProbeResult {
 	result.Responsive = true
 	logger.Debugf("IP %s has open ports: %v", ip, openPorts)
 
-	// Probe for Huawei camera
-	camera, err := ProbeHuaweiCamera(ip, openPorts, timeout)
-	if err != nil {
-		result.Error = err
+	// Try probing for Huawei camera first
+	huaweiCamera, huaweiErr := ProbeHuaweiCamera(ip, openPorts, timeout)
+	if huaweiErr == nil && huaweiCamera != nil {
+		result.IsHuawei = true
+		result.IsCamera = true
+		result.Camera = huaweiCamera
+		logger.Infof("Discovered Huawei camera at %s - Model: %s, Firmware: %s",
+			ip, huaweiCamera.Model, huaweiCamera.Firmware)
 		result.ProbeTime = time.Since(startTime)
 		return result
 	}
 
-	if camera != nil {
-		result.IsHuawei = true
-		result.Camera = camera
-		logger.Infof("Discovered Huawei camera at %s - Model: %s, Firmware: %s",
-			ip, camera.Model, camera.Firmware)
+	// If not Huawei, try probing for Xiaomi camera
+	xiaomiCamera, xiaomiErr := ProbeXiaomiCamera(ip, openPorts, timeout)
+	if xiaomiErr == nil && xiaomiCamera != nil {
+		result.IsXiaomi = true
+		result.IsCamera = true
+		result.Camera = xiaomiCamera
+		logger.Infof("Discovered Xiaomi camera at %s - Model: %s, Firmware: %s",
+			ip, xiaomiCamera.Model, xiaomiCamera.Firmware)
+		result.ProbeTime = time.Since(startTime)
+		return result
+	}
+
+	// Neither probe succeeded
+	if huaweiErr != nil {
+		result.Error = fmt.Errorf("huawei probe: %v; xiaomi probe: %v", huaweiErr, xiaomiErr)
+	} else {
+		result.Error = xiaomiErr
 	}
 
 	result.ProbeTime = time.Since(startTime)

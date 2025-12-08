@@ -1,4 +1,4 @@
-module github.com/davehops/huawei-camera-scanner
+module github.com/Ltorre/flipper-cam-scanner
 
 go 1.21
 

@@ -4,11 +4,12 @@ import (
 	"time"
 )
 
-// HuaweiCamera represents a discovered Huawei IP camera with all associated metadata
-type HuaweiCamera struct {
+// Camera represents a discovered IP camera (Huawei or Xiaomi) with all associated metadata
+type Camera struct {
 	IP           string
 	Port         int
 	MAC          string
+	Vendor       string // "Huawei", "Xiaomi", "Unknown"
 	Model        string
 	Firmware     string
 	SerialNumber string
@@ -38,6 +39,9 @@ type HuaweiCamera struct {
 	LastChecked     time.Time
 }
 
+// HuaweiCamera is an alias for backward compatibility
+type HuaweiCamera = Camera
+
 // Vulnerability represents a security weakness found in the camera
 type Vulnerability struct {
 	CVE         string
@@ -51,10 +55,12 @@ type Vulnerability struct {
 type ScanResult struct {
 	TotalIPs     int
 	CamerasFound int
+	HuaweiFound  int
+	XiaomiFound  int
 	Accessible   int
 	Vulnerable   int
 	Duration     time.Duration
-	Cameras      []*HuaweiCamera
+	Cameras      []*Camera
 	Errors       []string
 	Subnet       string
 	Timestamp    time.Time
@@ -115,8 +121,10 @@ type ScanOptions struct {
 // ProbeResult contains the result of probing a single IP
 type ProbeResult struct {
 	IP         string
-	IsHuawei   bool
-	Camera     *HuaweiCamera
+	IsHuawei   bool // Deprecated: use IsCamera and check Vendor field
+	IsXiaomi   bool // New field for Xiaomi detection
+	IsCamera   bool // True if any camera vendor detected
+	Camera     *Camera
 	Error      error
 	ProbeTime  time.Duration
 	Responsive bool

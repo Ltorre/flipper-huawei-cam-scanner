@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/davehops/huawei-camera-scanner/internal/models"
-	"github.com/davehops/huawei-camera-scanner/pkg/utils"
+	"github.com/Ltorre/flipper-cam-scanner/internal/models"
+	"github.com/Ltorre/flipper-cam-scanner/pkg/utils"
 )
 
 // PrintScanResult prints the scan results to console
@@ -19,7 +19,8 @@ func PrintScanResult(result *models.ScanResult, verbose bool) {
 
 func printHeader() {
 	fmt.Println("╔════════════════════════════════════════════════════════════════╗")
-	fmt.Println("║        HUAWEI CAMERA SCANNER - NETWORK RECONNAISSANCE         ║")
+	fmt.Println("║     MULTI-VENDOR CAMERA SCANNER - NETWORK RECONNAISSANCE      ║")
+	fmt.Println("║              (Huawei & Xiaomi IP Cameras)                     ║")
 	fmt.Println("╚════════════════════════════════════════════════════════════════╝")
 	fmt.Println()
 }
@@ -35,15 +36,17 @@ func printScanConfig(result *models.ScanResult) {
 func printSummary(result *models.ScanResult) {
 	fmt.Println("📊 Summary")
 	fmt.Printf("   ├─ Total IPs scanned: %d\n", result.TotalIPs)
-	fmt.Printf("   ├─ Huawei cameras found: %d\n", result.CamerasFound)
+	fmt.Printf("   ├─ Cameras found: %d\n", result.CamerasFound)
+	fmt.Printf("   │  ├─ Huawei: %d\n", result.HuaweiFound)
+	fmt.Printf("   │  └─ Xiaomi: %d\n", result.XiaomiFound)
 	fmt.Printf("   ├─ Accessible (no auth): %d\n", result.Accessible)
 	fmt.Printf("   └─ Vulnerable: %d\n", result.Vulnerable)
 	fmt.Println()
 }
 
-func printCameras(cameras []*models.HuaweiCamera, verbose bool) {
+func printCameras(cameras []*models.Camera, verbose bool) {
 	if len(cameras) == 0 {
-		fmt.Println("❌ No Huawei cameras found")
+		fmt.Println("❌ No cameras found")
 		return
 	}
 
@@ -57,8 +60,8 @@ func printCameras(cameras []*models.HuaweiCamera, verbose bool) {
 	}
 }
 
-func printCamera(num int, camera *models.HuaweiCamera, verbose bool) {
-	fmt.Printf("Camera #%d\n", num)
+func printCamera(num int, camera *models.Camera, verbose bool) {
+	fmt.Printf("Camera #%d [%s]\n", num, camera.Vendor)
 	fmt.Printf("   IP: %s\n", camera.IP)
 	fmt.Printf("   Model: %s\n", camera.Model)
 	fmt.Printf("   Firmware: %s\n", camera.Firmware)
@@ -136,8 +139,8 @@ func maskPassword(password string) string {
 
 // PrintProbeResult prints a single probe result
 func PrintProbeResult(result models.ProbeResult) {
-	if !result.IsHuawei {
-		fmt.Printf("❌ %s is not a Huawei camera\n", result.IP)
+	if !result.IsCamera {
+		fmt.Printf("❌ %s is not a recognized camera\n", result.IP)
 		return
 	}
 
@@ -148,17 +151,18 @@ func PrintProbeResult(result models.ProbeResult) {
 }
 
 // PrintCompact prints a compact one-line summary for each camera
-func PrintCompact(cameras []*models.HuaweiCamera) {
-	fmt.Printf("%-15s %-15s %-15s %-10s %s\n", "IP", "Model", "Firmware", "Status", "RTSP")
-	fmt.Println(strings.Repeat("-", 80))
+func PrintCompact(cameras []*models.Camera) {
+	fmt.Printf("%-15s %-10s %-15s %-15s %-10s %s\n", "IP", "Vendor", "Model", "Firmware", "Status", "RTSP")
+	fmt.Println(strings.Repeat("-", 90))
 
 	for _, camera := range cameras {
 		rtspStatus := "❌"
 		if camera.RTSP.Accessible {
 			rtspStatus = "✅"
 		}
-		fmt.Printf("%-15s %-15s %-15s %-10s %s\n",
+		fmt.Printf("%-15s %-10s %-15s %-15s %-10s %s\n",
 			camera.IP,
+			camera.Vendor,
 			camera.Model,
 			camera.Firmware,
 			camera.Status,

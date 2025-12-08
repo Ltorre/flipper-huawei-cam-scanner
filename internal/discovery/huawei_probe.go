@@ -7,15 +7,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/davehops/huawei-camera-scanner/internal/config"
-	"github.com/davehops/huawei-camera-scanner/internal/models"
-	"github.com/davehops/huawei-camera-scanner/pkg/logger"
+	"github.com/Ltorre/flipper-cam-scanner/internal/config"
+	"github.com/Ltorre/flipper-cam-scanner/internal/models"
+	"github.com/Ltorre/flipper-cam-scanner/pkg/logger"
 )
 
 // ProbeHuaweiCamera probes an IP to determine if it's a Huawei camera
-func ProbeHuaweiCamera(ip string, ports []int, timeout time.Duration) (*models.HuaweiCamera, error) {
-	camera := &models.HuaweiCamera{
+func ProbeHuaweiCamera(ip string, ports []int, timeout time.Duration) (*models.Camera, error) {
+	camera := &models.Camera{
 		IP:          ip,
+		Vendor:      "Huawei",
 		Status:      "unknown",
 		LastChecked: time.Now(),
 	}

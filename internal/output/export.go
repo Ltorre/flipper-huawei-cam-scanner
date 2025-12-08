@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/davehops/huawei-camera-scanner/internal/models"
+	"github.com/Ltorre/flipper-cam-scanner/internal/models"
 )
 
 // ExportResults exports scan results to a file in the specified format
@@ -48,7 +48,7 @@ func exportCSV(result *models.ScanResult, filename string) error {
 
 	// Write header
 	header := []string{
-		"IP", "Model", "Firmware", "Serial", "Status",
+		"IP", "Vendor", "Model", "Firmware", "Serial", "Status",
 		"RTSP_Accessible", "RTSP_Username", "RTSP_StreamURL",
 		"HTTP_Port", "HTTP_AuthType", "Vulnerabilities",
 	}
@@ -67,6 +67,7 @@ func exportCSV(result *models.ScanResult, filename string) error {
 
 		row := []string{
 			camera.IP,
+			camera.Vendor,
 			camera.Model,
 			camera.Firmware,
 			camera.SerialNumber,
@@ -88,7 +89,7 @@ func exportCSV(result *models.ScanResult, filename string) error {
 }
 
 // ExportCamera exports a single camera to JSON
-func ExportCamera(camera *models.HuaweiCamera, filename string) error {
+func ExportCamera(camera *models.Camera, filename string) error {
 	data, err := json.MarshalIndent(camera, "", "  ")
 	if err != nil {
 		return fmt.Errorf("failed to marshal JSON: %w", err)
@@ -110,7 +111,7 @@ func ExportMarkdown(result *models.ScanResult, filename string) error {
 	}
 	defer file.Close()
 
-	fmt.Fprintf(file, "# Huawei Camera Security Scan Report\n\n")
+	fmt.Fprintf(file, "# Multi-Vendor Camera Security Scan Report\n\n")
 	fmt.Fprintf(file, "**Scan Date:** %s\n\n", time.Now().Format(time.RFC3339))
 	fmt.Fprintf(file, "**Subnet:** %s\n\n", result.Subnet)
 	fmt.Fprintf(file, "**Duration:** %s\n\n", result.Duration)
@@ -118,13 +119,15 @@ func ExportMarkdown(result *models.ScanResult, filename string) error {
 	fmt.Fprintf(file, "## Summary\n\n")
 	fmt.Fprintf(file, "- Total IPs Scanned: %d\n", result.TotalIPs)
 	fmt.Fprintf(file, "- Cameras Found: %d\n", result.CamerasFound)
+	fmt.Fprintf(file, "  - Huawei: %d\n", result.HuaweiFound)
+	fmt.Fprintf(file, "  - Xiaomi: %d\n", result.XiaomiFound)
 	fmt.Fprintf(file, "- Accessible: %d\n", result.Accessible)
 	fmt.Fprintf(file, "- Vulnerable: %d\n\n", result.Vulnerable)
 
 	fmt.Fprintf(file, "## Discovered Cameras\n\n")
 
 	for i, camera := range result.Cameras {
-		fmt.Fprintf(file, "### Camera #%d: %s\n\n", i+1, camera.IP)
+		fmt.Fprintf(file, "### Camera #%d: %s [%s]\n\n", i+1, camera.IP, camera.Vendor)
 		fmt.Fprintf(file, "- **Model:** %s\n", camera.Model)
 		fmt.Fprintf(file, "- **Firmware:** %s\n", camera.Firmware)
 		fmt.Fprintf(file, "- **Status:** %s\n", camera.Status)

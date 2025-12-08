@@ -5,13 +5,13 @@ import (
 	"os"
 	"time"
 
-	"github.com/davehops/huawei-camera-scanner/internal/config"
-	"github.com/davehops/huawei-camera-scanner/internal/discovery"
-	"github.com/davehops/huawei-camera-scanner/internal/http"
-	"github.com/davehops/huawei-camera-scanner/internal/models"
-	"github.com/davehops/huawei-camera-scanner/internal/output"
-	"github.com/davehops/huawei-camera-scanner/internal/rtsp"
-	"github.com/davehops/huawei-camera-scanner/pkg/logger"
+	"github.com/Ltorre/flipper-cam-scanner/internal/config"
+	"github.com/Ltorre/flipper-cam-scanner/internal/discovery"
+	"github.com/Ltorre/flipper-cam-scanner/internal/http"
+	"github.com/Ltorre/flipper-cam-scanner/internal/models"
+	"github.com/Ltorre/flipper-cam-scanner/internal/output"
+	"github.com/Ltorre/flipper-cam-scanner/internal/rtsp"
+	"github.com/Ltorre/flipper-cam-scanner/pkg/logger"
 	"github.com/spf13/cobra"
 )
 
@@ -29,22 +29,22 @@ var (
 func main() {
 	rootCmd := &cobra.Command{
 		Use:   "huawei-scanner",
-		Short: "Huawei Camera RTSP Scanner & Exploit Tool",
+		Short: "Multi-Vendor Camera Scanner (Huawei & Xiaomi)",
 		Long: `A comprehensive tool for discovering, fingerprinting, and testing
-Huawei 1080p IP cameras on a local network.
+Huawei and Xiaomi IP cameras on a local network.
 
 ⚠️  USE ONLY ON NETWORKS YOU OWN OR HAVE PERMISSION TO TEST`,
 	}
 
 	scanCmd := &cobra.Command{
 		Use:   "scan --subnet CIDR",
-		Short: "Scan a network subnet for Huawei cameras",
+		Short: "Scan a network subnet for Huawei and Xiaomi cameras",
 		Run:   runScan,
 	}
 
 	probeCmd := &cobra.Command{
 		Use:   "probe --ip IP",
-		Short: "Probe a specific IP for Huawei camera",
+		Short: "Probe a specific IP for camera identification",
 		Run:   runProbe,
 	}
 
@@ -154,7 +154,7 @@ func runProbe(cmd *cobra.Command, args []string) {
 	logger.SetVerbose(verbose)
 	ip, _ := cmd.Flags().GetString("ip")
 
-	logger.Infof("Probing %s for Huawei camera", ip)
+	logger.Infof("Probing %s for camera identification", ip)
 
 	result := discovery.ProbeIP(ip, config.CommonPorts, timeout)
 
@@ -162,8 +162,8 @@ func runProbe(cmd *cobra.Command, args []string) {
 		logger.Errorf("Probe error: %v", result.Error)
 	}
 
-	if !result.IsHuawei {
-		fmt.Printf("❌ %s is not a Huawei camera\n", ip)
+	if !result.IsCamera {
+		fmt.Printf("❌ %s is not a recognized camera (Huawei/Xiaomi)\n", ip)
 		return
 	}
 
@@ -209,7 +209,7 @@ func runRTSP(cmd *cobra.Command, args []string) {
 	}
 }
 
-func testRTSPAccess(cameras []*models.HuaweiCamera) {
+func testRTSPAccess(cameras []*models.Camera) {
 	logger.Info("Testing RTSP access with default credentials...")
 
 	for _, camera := range cameras {
@@ -217,8 +217,9 @@ func testRTSPAccess(cameras []*models.HuaweiCamera) {
 	}
 }
 
-func testRTSPForCamera(camera *models.HuaweiCamera) {
-	creds := rtsp.GetDefaultCredentials()
+func testRTSPForCamera(camera *models.Camera) {
+	// Get vendor-aware credentials
+	creds := rtsp.GetCredentialsByVendorAndModel(camera.Vendor, camera.Model)
 
 	// Add serial/MAC based credentials
 	if camera.SerialNumber != "" && camera.SerialNumber != "Unknown" {
